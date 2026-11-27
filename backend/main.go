@@ -23,6 +23,7 @@ func main() {
 	mux.HandleFunc("POST /notes", authMiddleware(generalLimit(createNote)))
 	mux.HandleFunc("PUT /notes{id}", authMiddleware(generalLimit(updateNote)))
 	mux.HandleFunc("DELETE /notes{id}", authMiddleware(generalLimit(deleteNote)))
+	mux.HandleFunc("GET /notesAll", adminMiddleware(generalLimit(getAll)))
 
 	mux.HandleFunc("POST /register", registerLimit(register))
 	mux.HandleFunc("POST /login", loginLimit(login))

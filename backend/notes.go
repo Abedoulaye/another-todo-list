@@ -140,3 +140,33 @@ func deleteNote(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(http.StatusOK)
 }
+
+func getAll(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+	defer cancel()
+
+	rows, err := db.Query(ctx, "SELECT * FROM notes")
+	if err != nil {
+		serverError(w, err, "get all")
+		return
+	}
+	defer rows.Close()
+
+	var notes = []Note{}
+	for rows.Next() {
+		var note Note
+		if err := rows.Scan(&note.ID, &note.Title, &note.Body, &note.CreatedAt); err != nil {
+			serverError(w, err, "getAll scan")
+			return
+		}
+		notes = append(notes, note)
+	}
+
+	if err := rows.Err(); err != nil {
+		serverError(w, err, "getAll rows error")
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(notes)
+}
